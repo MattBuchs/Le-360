@@ -1,1 +1,95 @@
 @import "tailwindcss";
+
+@theme {
+	/* Brand Colors */
+	--color-forest: #1e3a2f;
+	--color-forest-light: #2a5040;
+	--color-beige: #f6f4ef;
+	--color-sage: #dce5dd;
+	--color-gold: #c8a75a;
+	--color-gold-light: #d4b86b;
+
+	/* Typography */
+	--font-heading: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
+	--font-body: var(--font-inter), "Inter", sans-serif;
+}
+
+/* Smooth scroll */
+html {
+	scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+	width: 5px;
+}
+::-webkit-scrollbar-track {
+	background: #f6f4ef;
+}
+::-webkit-scrollbar-thumb {
+	background: #1e3a2f;
+	border-radius: 4px;
+}
+
+/* Selection */
+::selection {
+	background: #c8a75a30;
+	color: #1e3a2f;
+}
+
+/* Focus */
+:focus-visible {
+	outline: 2px solid #c8a75a;
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+/* Infinite scroll animation */
+@keyframes scroll-x {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-50%);
+	}
+}
+.animate-scroll-x {
+	animation: scroll-x 35s linear infinite;
+}
+
+/* Grain texture overlay */
+.grain::after {
+	content: "";
+	position: fixed;
+	inset: -200%;
+	width: 400%;
+	height: 400%;
+	pointer-events: none;
+	z-index: 9997;
+	opacity: 0.025;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-repeat: repeat;
+	background-size: 192px 192px;
+	animation: grain 0.5s steps(2) infinite;
+}
+@keyframes grain {
+	0%,
+	100% {
+		transform: translate(0, 0);
+	}
+	10% {
+		transform: translate(-2%, -3%);
+	}
+	30% {
+		transform: translate(3%, -1%);
+	}
+	50% {
+		transform: translate(-1%, 3%);
+	}
+	70% {
+		transform: translate(2%, 1%);
+	}
+	90% {
+		transform: translate(-3%, 2%);
+	}
+}
