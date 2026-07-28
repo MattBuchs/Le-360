@@ -41,6 +41,7 @@ export default function Contact() {
 	});
 	const [sent, setSent] = useState(false);
 	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState("");
 
 	const handleChange = (
 		e: React.ChangeEvent<
@@ -53,10 +54,25 @@ export default function Contact() {
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setLoading(true);
-		// Simulate async send
-		await new Promise((r) => setTimeout(r, 1200));
-		setSent(true);
-		setLoading(false);
+		setError("");
+		try {
+			const res = await fetch("/api/contact", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(form),
+			});
+			if (!res.ok) {
+				const data = await res.json().catch(() => ({}));
+				throw new Error(data.error ?? "Erreur serveur");
+			}
+			setSent(true);
+		} catch (err: unknown) {
+			setError(
+				err instanceof Error ? err.message : "Une erreur est survenue.",
+			);
+		} finally {
+			setLoading(false);
+		}
 	};
 
 	const inputClass = `w-full bg-white border border-black/8 rounded-xl px-5 py-4 text-forest
@@ -317,6 +333,12 @@ export default function Contact() {
 										</>
 									)}
 								</button>
+
+								{error && (
+									<p className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-center">
+										{error}
+									</p>
+								)}
 							</form>
 						)}
 					</motion.div>

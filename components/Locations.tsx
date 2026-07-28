@@ -1,9 +1,22 @@
 "use client";
 
+import type { ScheduleDay } from "@/lib/types";
+import { DAY_LABELS } from "@/lib/types";
 import { motion } from "framer-motion";
 import { Calendar, Clock, MapPin } from "lucide-react";
 
-const schedule = [
+type DisplayDay = {
+	day: string;
+	city: string;
+	location: string;
+	time: string;
+	color: string;
+	isEvent?: boolean;
+	lat?: number | null;
+	lng?: number | null;
+};
+
+const staticSchedule: DisplayDay[] = [
 	{
 		day: "Lundi",
 		city: "Pontarlier",
@@ -42,7 +55,44 @@ const schedule = [
 	},
 ];
 
-export default function Locations() {
+function dbToDisplay(db: ScheduleDay): DisplayDay {
+	const colors = [
+		"bg-forest",
+		"bg-forest-light",
+		"bg-forest",
+		"bg-forest-light",
+		"bg-gold",
+		"bg-forest",
+		"bg-forest-light",
+	];
+	const time =
+		db.openTime && db.closeTime
+			? `${db.openTime.slice(0, 5)} – ${db.closeTime.slice(0, 5)}`
+			: db.openTime
+				? `Dès ${db.openTime.slice(0, 5)}`
+				: "Variable";
+	return {
+		day: DAY_LABELS[db.dayOfWeek] ?? String(db.dayOfWeek),
+		city: db.city ?? "",
+		location: db.locationName ?? "",
+		time,
+		color: colors[db.dayOfWeek] ?? "bg-forest",
+		isEvent:
+			db.dayOfWeek === 4 &&
+			(!db.city || db.city.toLowerCase().includes("événement")),
+		lat: db.lat,
+		lng: db.lng,
+	};
+}
+
+export default function Locations({
+	dbSchedule = [],
+}: {
+	dbSchedule?: ScheduleDay[];
+}) {
+	const schedule: DisplayDay[] =
+		dbSchedule.length > 0 ? dbSchedule.map(dbToDisplay) : staticSchedule;
+
 	return (
 		<section
 			id="ou-nous-trouver"
@@ -110,9 +160,20 @@ export default function Locations() {
 									</p>
 									<div className="flex items-center gap-1 text-forest/45">
 										<MapPin size={11} strokeWidth={1.5} />
-										<span className="text-xs truncate">
-											{item.location}
-										</span>
+										{item.lat && item.lng ? (
+											<a
+												href={`https://www.google.com/maps?q=${item.lat},${item.lng}`}
+												target="_blank"
+												rel="noopener noreferrer"
+												className="text-xs truncate hover:text-gold transition-colors"
+											>
+												{item.location}
+											</a>
+										) : (
+											<span className="text-xs truncate">
+												{item.location}
+											</span>
+										)}
 									</div>
 								</div>
 

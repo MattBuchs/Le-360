@@ -1,5 +1,9 @@
 "use client";
 
+import type {
+	MenuCategory as DbCategory,
+	MenuItem as DbItem,
+} from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
@@ -218,7 +222,11 @@ function MenuCard({ item, index }: { item: MenuItem; index: number }) {
 			{/* Image */}
 			<div className="relative aspect-4/3 overflow-hidden">
 				<Image
-					src={`https://images.unsplash.com/${item.img}?w=600&q=75&auto=format&fit=crop`}
+					src={
+						item.img.startsWith("http")
+							? item.img
+							: `https://images.unsplash.com/${item.img}?w=600&q=75&auto=format&fit=crop`
+					}
 					alt={item.name}
 					fill
 					className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
@@ -252,10 +260,38 @@ function MenuCard({ item, index }: { item: MenuItem; index: number }) {
 	);
 }
 
-export default function Menu() {
-	const [activeCategory, setActiveCategory] = useState("smash");
+export default function Menu({
+	dbCategories = [],
+	dbItems = [],
+}: {
+	dbCategories?: DbCategory[];
+	dbItems?: DbItem[];
+}) {
+	// Build display data from DB if available, else fall back to static
+	const displayMenu: Category[] =
+		dbCategories.length > 0
+			? dbCategories.map((cat) => ({
+					id: cat.slug,
+					label: cat.name,
+					emoji: cat.emoji ?? "",
+					items: dbItems
+						.filter((item) => item.categoryId === cat.id)
+						.map((item) => ({
+							name: item.name,
+							desc: item.description ?? "",
+							price: item.price,
+							img: item.imageUrl ?? "",
+							badge: item.badge ?? undefined,
+						})),
+				}))
+			: menu;
 
-	const current = menu.find((c) => c.id === activeCategory) ?? menu[0];
+	const [activeCategory, setActiveCategory] = useState(
+		displayMenu[0]?.id ?? "smash",
+	);
+
+	const current =
+		displayMenu.find((c) => c.id === activeCategory) ?? displayMenu[0];
 
 	return (
 		<section id="la-carte" className="bg-white py-28 sm:py-36 px-6">
@@ -288,7 +324,7 @@ export default function Menu() {
 					viewport={{ once: true }}
 					transition={{ duration: 0.6, delay: 0.15 }}
 				>
-					{menu.map((cat) => (
+					{displayMenu.map((cat) => (
 						<button
 							key={cat.id}
 							onClick={() => setActiveCategory(cat.id)}
